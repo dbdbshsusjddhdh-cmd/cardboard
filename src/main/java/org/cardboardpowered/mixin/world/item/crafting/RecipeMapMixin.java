@@ -1,6 +1,7 @@
 package org.cardboardpowered.mixin.world.item.crafting;
 
 import com.google.common.collect.ImmutableMap;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.resources.ResourceKey;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.Collection;
 import java.util.Map;
 
-@Mixin(RecipeMap.class)
+@Mixin(value = RecipeMap.class, priority = 500)
 public abstract class RecipeMapMixin implements RecipeMapBridge {
     @Shadow
     @Final
@@ -29,18 +30,15 @@ public abstract class RecipeMapMixin implements RecipeMapBridge {
     @Shadow
     public abstract <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> byType(RecipeType<T> recipeType);
 
-    @Inject(method = "create", at = @At("HEAD"), cancellable = true)
-    private static void createCraftBukkit(Iterable<RecipeHolder<?>> recipes, CallbackInfoReturnable<RecipeMap> cir) {
-        ImmutableMultimap.Builder<RecipeType<?>, RecipeHolder<?>> builder = ImmutableMultimap.builder();
-        com.google.common.collect.ImmutableMap.Builder<ResourceKey<Recipe<?>>, RecipeHolder<?>> builder1 = ImmutableMap.builder();
-
-        for (RecipeHolder<?> recipeHolder : recipes) {
-            builder.put(recipeHolder.value().getType(), recipeHolder);
-            builder1.put(recipeHolder.id(), recipeHolder);
-        }
-
-        // CraftBukkit start - mutable
-        cir.setReturnValue(new RecipeMap(com.google.common.collect.LinkedHashMultimap.create(builder.build()), com.google.common.collect.Maps.newLinkedHashMap(builder1.build())));
+    // CraftBukkit start - mutable
+    // Do not cancel "create" at HEAD: that would skip other mods' injectors into it (Fabric API's recipe
+    // sync fills its per-serializer map there, and its absence crashes every player join).
+    // Instead let the original run and swap its immutable result for mutable copies at RETURN.
+    // Priority is lower than the default, so this runs before such mods attach data to the returned object.
+    @ModifyReturnValue(method = "create", at = @At("RETURN"))
+    private static RecipeMap createCraftBukkit(RecipeMap original) {
+        RecipeMapMixin o = (RecipeMapMixin) (Object) original;
+        return new RecipeMap(com.google.common.collect.LinkedHashMultimap.create(o.byType), com.google.common.collect.Maps.newLinkedHashMap(o.byKey));
     }
 
     @Override
