@@ -557,10 +557,13 @@ public class CraftServer implements Server {
                 : io.papermc.paper.plugin.lifecycle.event.registrar.ReloadableRegistrarEvent.Cause.INITIAL;
         this.brigadierCommandsRegistered = true;
 
+        org.cardboardpowered.impl.command.CardboardCommands registrar =
+                new org.cardboardpowered.impl.command.CardboardCommands(this.vanillaCommandManager);
+        io.papermc.paper.command.brigadier.PaperCommands.INSTANCE.setDelegate(registrar);
+
         io.papermc.paper.plugin.lifecycle.event.types.CardboardLifecycleEventRunner.fire(
                 io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents.COMMANDS,
-                new org.cardboardpowered.impl.command.CardboardCommandsEvent(
-                        new org.cardboardpowered.impl.command.CardboardCommands(this.vanillaCommandManager), cause));
+                new org.cardboardpowered.impl.command.CardboardCommandsEvent(registrar, cause));
     }
 
     @SuppressWarnings("unchecked")

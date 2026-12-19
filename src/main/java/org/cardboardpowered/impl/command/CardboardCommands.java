@@ -63,8 +63,9 @@ public final class CardboardCommands implements Commands {
     @Override
     public Set<String> registerWithFlags(PluginMeta meta, LiteralCommandNode<CommandSourceStack> node, String description,
                                          Collection<String> aliases, Set<CommandRegistrationFlag> flags) {
+        // Wrap API-only argument types (ArgumentTypes.*, CustomArgumentType) into vanilla-compatible nodes.
         LiteralCommandNode<net.minecraft.commands.CommandSourceStack> vanillaNode =
-                (LiteralCommandNode<net.minecraft.commands.CommandSourceStack>) (LiteralCommandNode<?>) node;
+                CardboardNodeConverter.convert(node, this.vanilla.getDispatcher().getRoot());
 
         List<String> aliasList = (aliases == null) ? List.of() : List.copyOf(aliases);
         String namespace = meta.getName().toLowerCase(Locale.ROOT);
