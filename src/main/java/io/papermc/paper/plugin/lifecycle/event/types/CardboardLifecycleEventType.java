@@ -75,6 +75,13 @@ public abstract class CardboardLifecycleEventType<O extends LifecycleEventOwner,
             } catch (Throwable throwable) {
                 Bukkit.getLogger().log(Level.SEVERE, "Plugin " + ownerName(registered.owner())
                         + " failed handling the '" + this.name + "' lifecycle event", throwable);
+                // Some hosts strip stack traces from the log, so spell the cause out as plain lines too.
+                for (Throwable t = throwable; t != null; t = t.getCause()) {
+                    Bukkit.getLogger().severe((t == throwable ? "  Cause: " : "  Caused by: ") + t);
+                    for (StackTraceElement frame : t.getStackTrace())
+                        Bukkit.getLogger().severe("    at " + frame);
+                    if (t.getCause() == t) break;
+                }
             } finally {
                 CardboardLifecycleEventRunner.setCurrentOwner(null);
             }
