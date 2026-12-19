@@ -15,6 +15,8 @@ import java.util.logging.Level;
 
 public class FoliaGlobalRegionScheduler implements GlobalRegionScheduler {
 
+    private static final java.util.Map<String, Integer> REPORTED_FAILURES = new java.util.concurrent.ConcurrentHashMap<>();
+
     private long tickCount = 0L;
     private final Object stateLock = new Object();
     private final Long2ObjectOpenHashMap<List<GlobalScheduledTask>> tasksByDeadline = new Long2ObjectOpenHashMap<>();
@@ -188,7 +190,24 @@ public class FoliaGlobalRegionScheduler implements GlobalRegionScheduler {
             try {
                 this.run.accept(this);
             } catch (final Throwable throwable) {
-                this.plugin.getLogger().log(Level.WARNING, "Global task for " + this.plugin.getDescription().getFullName() + " generated an exception", throwable);
+                // A repeating task that always fails would flood the log every tick: report each distinct failure
+                // with its full cause once, then only count the repeats.
+                final StackTraceElement[] trace = throwable.getStackTrace();
+                final String key = this.plugin.getName() + '|' + throwable.getClass().getName() + '|' + throwable.getMessage()
+                    + '|' + (trace.length > 0 ? trace[0].toString() : "");
+                final int times = REPORTED_FAILURES.merge(key, 1, Integer::sum);
+                if (times == 1) {
+                    this.plugin.getLogger().log(Level.WARNING, "Global task for " + this.plugin.getDescription().getFullName() + " generated an exception", throwable);
+                    // Some hosts strip stack traces from the log, so spell the cause out as plain lines too.
+                    for (Throwable t = throwable; t != null; t = t.getCause()) {
+                        this.plugin.getLogger().warning((t == throwable ? "  Cause: " : "  Caused by: ") + t);
+                        for (StackTraceElement frame : t.getStackTrace())
+                            this.plugin.getLogger().warning("    at " + frame);
+                        if (t.getCause() == t) break;
+                    }
+                } else if (times % 1000 == 0) {
+                    this.plugin.getLogger().warning("Global task for " + this.plugin.getDescription().getFullName() + " keeps failing (" + times + " times): " + throwable);
+                }
             } finally {
                 boolean reschedule = false;
                 if (!repeating) {
