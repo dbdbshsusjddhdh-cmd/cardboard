@@ -3,6 +3,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -19,3 +22,13 @@ jobs:
         with:
           name: cardboard-jar
           path: build/libs/*.jar
+      - name: Publish jar to branch jar-output
+        run: |
+          mkdir -p /tmp/out && cp build/libs/*.jar /tmp/out/
+          git config user.name "ci" && git config user.email "ci@example.com"
+          git checkout --orphan jar-output
+          git rm -rf . -q
+          cp /tmp/out/*.jar .
+          git add *.jar
+          git commit -q -m "jar build ${GITHUB_SHA}"
+          git push -f origin jar-output
