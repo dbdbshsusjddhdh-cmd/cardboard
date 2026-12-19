@@ -94,6 +94,11 @@ public final class CardboardNodeConverter {
         SuggestionProvider suggestions = pure.getCustomSuggestions() != null ? pure.getCustomSuggestions() : typeSuggestions;
         CommandNode redirect = pure.getRedirect() == null ? null : this.convertNode(pure.getRedirect());
 
+        // A CustomArgumentType's native type may itself be one of Cardboard's wrapped vanilla types
+        // (e.g. ArgumentTypes.player()); the client and the tree serializer need the plain vanilla type.
+        if (nativeType instanceof CardboardVanillaArgumentProvider.NativeWrapperArgumentType<?, ?> wrapper)
+            nativeType = wrapper.nativeNmsArgumentType();
+
         return new CardboardWrappedArgumentCommandNode<>(pure.getName(), pureType, nativeType, pure.getCommand(),
                 pure.getRequirement(), redirect, pure.getRedirectModifier(), pure.isFork(), suggestions);
     }
