@@ -2132,7 +2132,12 @@ public class CraftWorld extends CraftRegionAccessor implements World {
 	public <T> void spawnParticle(Particle particle, double x, double y, double z, int count, double offsetX, double offsetY, double offsetZ, double extra, T data, boolean force) {
 		if(data != null && !particle.getDataType().isInstance(data))
 			throw new IllegalArgumentException("data should be " + particle.getDataType() + " got " + data.getClass());
-		// TODO Bukkit4Fabric: method
+		try {
+			world.sendParticles(org.bukkit.craftbukkit.CraftParticle.createParticleParam(particle, data), x, y, z, Math.max(count, 0), offsetX, offsetY, offsetZ, extra);
+		} catch (Throwable t) {
+			org.cardboardpowered.impl.util.PlainTrace.log("spawnParticle " + particle + " failed", t);
+		}
+		// TODO Bukkit4Fabric: method (old, unused)
 		/*
 		getHandle().addParticle(
 				// null, // Sender

@@ -94,7 +94,12 @@ public final class CraftItemFactory implements ItemFactory {
             return new CraftMetaItem(meta);
         }
 
-        return ((CraftItemType<?>) material.asItemType()).getItemMeta(meta);
+        final org.bukkit.inventory.ItemType itemType = material.asItemType();
+        if (itemType == null) {
+            // modded materials without an ItemType: generic meta
+            return new CraftMetaItem(meta);
+        }
+        return ((CraftItemType<?>) itemType).getItemMeta(meta);
     }
 
     @Override

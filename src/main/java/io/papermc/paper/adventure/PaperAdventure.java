@@ -202,7 +202,8 @@ public final class PaperAdventure {
     @Contract("null -> null; !null -> !null")
     public static net.minecraft.network.chat.Component asVanilla(final @Nullable Component component) {
         if (component == null) return null;
-        if (true) return new AdventureComponent(component);
+        // Cardboard does not translate per receiver on the wire, so render plugin translations (GlobalTranslator) here.
+        if (true) return new AdventureComponent(GlobalTranslator.render(component, Locale.US));
         return WRAPPER_AWARE_SERIALIZER.serialize(component);
     }
 

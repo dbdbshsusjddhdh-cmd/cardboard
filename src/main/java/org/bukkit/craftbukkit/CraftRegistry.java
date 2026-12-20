@@ -233,13 +233,24 @@ public class CraftRegistry<B extends Keyed, M> implements Registry<B> {
         return bukkit;
     }
 
+    private final java.util.Set<Object> unsupportedKeys = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     @NotNull
     @Override
     public Stream<B> stream() {
     	
     	// this.minecraftRegistry.getKeys().str;
     	
-        return this.minecraftRegistry.keySet().stream().map(minecraftKey -> this.get(CraftNamespacedKey.fromMinecraft(minecraftKey)));
+        // Skip entries that can not be represented in the API (e.g. modded data components) instead of failing the whole stream.
+        return this.minecraftRegistry.keySet().stream().map(minecraftKey -> {
+            if (this.unsupportedKeys.contains(minecraftKey)) return null;
+            try {
+                return this.get(CraftNamespacedKey.fromMinecraft(minecraftKey));
+            } catch (RuntimeException e) {
+                this.unsupportedKeys.add(minecraftKey);
+                return null;
+            }
+        }).filter(java.util.Objects::nonNull);
     }
 
     @Override

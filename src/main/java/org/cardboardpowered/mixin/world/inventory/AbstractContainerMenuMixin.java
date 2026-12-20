@@ -34,7 +34,14 @@ public abstract class AbstractContainerMenuMixin implements AbstractContainerMen
     @Override
     public InventoryView getBukkitView() {
         CraftInventory cbi = new CraftInventory(new SimpleContainer( ((AbstractContainerMenu)(Object)this).getItems().toArray(new ItemStack[0]) ));
-        return new CustomInventoryView(null, cbi, ((AbstractContainerMenu)(Object)this));
+        org.bukkit.entity.HumanEntity owner = null;
+        for (net.minecraft.world.inventory.Slot s : ((AbstractContainerMenu)(Object)this).slots) {
+            if (s.container instanceof net.minecraft.world.entity.player.Inventory pi) {
+                owner = (org.bukkit.entity.HumanEntity) ((org.cardboardpowered.bridge.world.entity.EntityBridge) pi.player).getBukkitEntity();
+                break;
+            }
+        }
+        return new CustomInventoryView(owner, cbi, ((AbstractContainerMenu)(Object)this));
     }
 
     @Shadow

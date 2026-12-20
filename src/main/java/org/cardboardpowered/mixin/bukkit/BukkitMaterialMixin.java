@@ -52,6 +52,22 @@ public class BukkitMaterialMixin implements BukkitMaterialBridge {
 	
 	private org.cardboardpowered.impl.CardboardModdedMaterial moddedData;
 
+	@Inject(at = @At("RETURN"), method = "asBlockType", cancellable = true, remap = false)
+	private void cardboard$moddedBlockType(CallbackInfoReturnable<org.bukkit.block.BlockType> cir) {
+		if (cir.getReturnValue() == null && moddedData != null && moddedData.isBlock()) {
+			org.bukkit.NamespacedKey key = org.bukkit.NamespacedKey.fromString(moddedData.getId());
+			if (key != null) cir.setReturnValue(org.bukkit.Registry.BLOCK.get(key));
+		}
+	}
+
+	@Inject(at = @At("RETURN"), method = "asItemType", cancellable = true, remap = false)
+	private void cardboard$moddedItemType(CallbackInfoReturnable<ItemType> cir) {
+		if (cir.getReturnValue() == null && moddedData != null && moddedData.isItem()) {
+			org.bukkit.NamespacedKey key = org.bukkit.NamespacedKey.fromString(moddedData.getId());
+			if (key != null) cir.setReturnValue(org.bukkit.Registry.ITEM.get(key));
+		}
+	}
+
 	@Override
 	public boolean isModded() {
 		return null != moddedData;
