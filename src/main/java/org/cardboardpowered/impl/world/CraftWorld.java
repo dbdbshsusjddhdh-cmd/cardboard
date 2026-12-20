@@ -1968,6 +1968,14 @@ public class CraftWorld extends CraftRegionAccessor implements World {
 		} else if(EvokerFangs.class.isAssignableFrom(clazz))
 			entity = new net.minecraft.world.entity.projectile.EvokerFangs(world, x, y, z, (float) Math.toRadians(yaw), 0, null);
 
+		if(entity == null) {
+			// Generic fallback (display entities, markers, interactions, ...) through the Paper-style entity type table.
+			@SuppressWarnings({"unchecked", "rawtypes"})
+			org.bukkit.craftbukkit.entity.CraftEntityTypes.EntityTypeData data = org.bukkit.craftbukkit.entity.CraftEntityTypes.getEntityTypeData((Class) clazz);
+			if(data != null && data.spawnFunction() != null)
+				entity = (net.minecraft.world.entity.Entity) data.spawnFunction().apply(new org.bukkit.craftbukkit.entity.CraftEntityTypes.SpawnData(world, location, true, true));
+		}
+
 		if(entity != null)
 			return entity;
 		throw new IllegalArgumentException("Cannot spawn an entity for " + clazz.getName());

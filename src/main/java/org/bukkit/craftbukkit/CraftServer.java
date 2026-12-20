@@ -2264,15 +2264,13 @@ public class CraftServer implements Server {
     @Override
     public @NotNull Inventory createInventory(@Nullable InventoryHolder arg0, @NotNull InventoryType arg1,
             @NotNull Component arg2) {
-        // TODO Auto-generated method stub
-        return null;
+        return CraftInventoryCreator.INSTANCE.createInventory(arg0, arg1, arg2);
     }
 
     @Override
     public @NotNull Inventory createInventory(@Nullable InventoryHolder arg0, int arg1, @NotNull Component arg2)
             throws IllegalArgumentException {
-        // TODO Auto-generated method stub
-        return null;
+        return CraftInventoryCreator.INSTANCE.createInventory(arg0, arg1, arg2);
     }
 
     @Override
