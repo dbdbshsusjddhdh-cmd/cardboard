@@ -26,6 +26,11 @@ public interface CommandSourceBridge {
     	CommandSource output = source.source;
 
     	// The console has no entity behind it, so it never reached the branches above.
+    	// CommandSource.NULL is the dummy source vanilla uses to test whether a command node is restricted
+    	// while building the command tree for a client. There is no real sender behind it: use the console.
+    	if (output == net.minecraft.commands.CommandSource.NULL)
+    	    	return org.bukkit.craftbukkit.CraftServer.INSTANCE.getConsoleSender();
+
     	if (output instanceof net.minecraft.server.MinecraftServer)
     		return org.bukkit.craftbukkit.CraftServer.INSTANCE.getConsoleSender();
 

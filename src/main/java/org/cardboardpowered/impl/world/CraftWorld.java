@@ -2821,8 +2821,8 @@ public class CraftWorld extends CraftRegionAccessor implements World {
 	public <T extends Entity> @NotNull T spawn(@NotNull Location location, @NotNull Class<T> clazz,
 			java.util.function.@Nullable Consumer<? super T> function, @NotNull SpawnReason reason)
 			throws IllegalArgumentException {
-		// TODO Auto-generated method stub
-        return (T)((LivingEntity)this.spawn(location, clazz, function, reason));
+		// Was calling itself forever (StackOverflowError); delegate to the real implementation.
+		return this.spawn(location, clazz, (Consumer<T>) function, reason);
 	}
 
 	@Override
@@ -2956,8 +2956,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
 	public <T extends LivingEntity> @NotNull T spawn(@NotNull Location location, @NotNull Class<T> clazz,
 			@NotNull SpawnReason reason, boolean randomizeData,
 			java.util.function.@Nullable Consumer<? super T> function) throws IllegalArgumentException {
-		// TODO Auto-generated method stub
-		return (T)((LivingEntity)this.spawn(location, clazz, function, reason));
+		return this.spawn(location, clazz, (Consumer<T>) function, reason);
 	}
 
 	@Override
