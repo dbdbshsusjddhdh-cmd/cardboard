@@ -1631,7 +1631,8 @@ public class CraftWorld extends CraftRegionAccessor implements World {
 		return spawn(location, clazz, function, SpawnReason.CUSTOM);
 	}
 
-	public <T extends Entity> T spawn(Location location, Class<T> clazz, Consumer<T> function, SpawnReason reason) throws IllegalArgumentException {
+	@Override
+	public <T extends Entity> T spawn(Location location, Class<T> clazz, java.util.function.Consumer<? super T> function, SpawnReason reason) throws IllegalArgumentException {
 		net.minecraft.world.entity.Entity entity = createEntity_Old(location, clazz);
 
 		return addEntity(entity, reason, function);
@@ -1977,7 +1978,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
 	}
 
 	@SuppressWarnings("unchecked")
-	public <T extends Entity> T addEntity(net.minecraft.world.entity.Entity entity, SpawnReason reason, Consumer<T> function) throws IllegalArgumentException {
+	public <T extends Entity> T addEntity(net.minecraft.world.entity.Entity entity, SpawnReason reason, java.util.function.Consumer<? super T> function) throws IllegalArgumentException {
 		Preconditions.checkArgument(entity != null, "Cannot spawn null entity");
 
 		// if (entity instanceof MobEntity)
@@ -2818,14 +2819,6 @@ public class CraftWorld extends CraftRegionAccessor implements World {
 	// 1.20.2 API:
 
 	@Override
-	public <T extends Entity> @NotNull T spawn(@NotNull Location location, @NotNull Class<T> clazz,
-			java.util.function.@Nullable Consumer<? super T> function, @NotNull SpawnReason reason)
-			throws IllegalArgumentException {
-		// Was calling itself forever (StackOverflowError); delegate to the real implementation.
-		return this.spawn(location, clazz, (Consumer<T>) function, reason);
-	}
-
-	@Override
 	public boolean hasStructureAt(@NotNull Position position, @NotNull Structure structure) {
 		// TODO Auto-generated method stub
         net.minecraft.world.level.levelgen.structure.Structure stru =
@@ -2956,7 +2949,7 @@ public class CraftWorld extends CraftRegionAccessor implements World {
 	public <T extends LivingEntity> @NotNull T spawn(@NotNull Location location, @NotNull Class<T> clazz,
 			@NotNull SpawnReason reason, boolean randomizeData,
 			java.util.function.@Nullable Consumer<? super T> function) throws IllegalArgumentException {
-		return this.spawn(location, clazz, (Consumer<T>) function, reason);
+		return this.spawn(location, clazz, function, reason);
 	}
 
 	@Override

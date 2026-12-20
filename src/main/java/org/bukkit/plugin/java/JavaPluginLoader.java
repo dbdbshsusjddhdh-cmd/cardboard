@@ -304,8 +304,10 @@ public final class JavaPluginLoader implements PluginLoader {
                         }
                         method.invoke(listener, event);
                     } catch (InvocationTargetException ex) {
+                        org.cardboardpowered.impl.util.PlainTrace.log("Event " + event.getEventName() + " failed in " + listener.getClass().getName(), ex.getCause());
                         throw new EventException(ex.getCause());
                     } catch (Throwable t) {
+                        org.cardboardpowered.impl.util.PlainTrace.log("Event " + event.getEventName() + " failed in " + listener.getClass().getName(), t);
                         throw new EventException(t);
                     }
                 }
@@ -986,8 +988,10 @@ public final class JavaPluginLoader implements PluginLoader {
                         }
                         method.invoke(listener, event);
                     } catch (InvocationTargetException ex) {
+                        org.cardboardpowered.impl.util.PlainTrace.log("Event " + event.getEventName() + " failed in " + listener.getClass().getName(), ex.getCause());
                         throw new EventException(ex.getCause());
                     } catch (Throwable t) {
+                        org.cardboardpowered.impl.util.PlainTrace.log("Event " + event.getEventName() + " failed in " + listener.getClass().getName(), t);
                         throw new EventException(t);
                     }
                 }
