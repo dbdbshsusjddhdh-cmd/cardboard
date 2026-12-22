@@ -101,11 +101,12 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
     // Paper start - Folia shedulers
     //public final io.papermc.paper.threadedregions.EntityScheduler taskScheduler = new io.papermc.paper.threadedregions.EntityScheduler(this);
     //private final io.papermc.paper.threadedregions.scheduler.FoliaEntityScheduler apiScheduler = new io.papermc.paper.threadedregions.scheduler.FoliaEntityScheduler(this);
+    private io.papermc.paper.threadedregions.scheduler.EntityScheduler apiScheduler;
 
     @Override
     public final io.papermc.paper.threadedregions.scheduler.EntityScheduler getScheduler() {
-        //return this.apiScheduler; // TODO
-        return null;
+        if (this.apiScheduler == null) this.apiScheduler = new io.papermc.paper.threadedregions.scheduler.FallbackEntityScheduler(this);
+        return this.apiScheduler;
     };
     // Paper end - Folia schedulers
 
